@@ -1,49 +1,136 @@
+# XobiyaHR Gitignore
+# ================
+
 # Dependencies
 node_modules/
-vendor/
+pnpm-lock.yaml*
+yarn.lock*
+bun-lock.yaml*
 
-# Build outputs
-build/
+# Build output
 dist/
-*.tsbuildinfo
-.vite/
-
-# Testing & coverage
-coverage/
 
 # Environment variables
+.env*.local
+
+# IDE configuration
+.vscode/
+.idea/
+
+# OS artifacts
+.DS_Store
+
+# TypeScript
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Vercel
+.vercel
+
+# Database
+*.db
+*.sqlite
+
+# Production build markers
+*.prod.*
+
+
+# ==========================================
+# AI AGENTS & AI DEVELOPMENT CONFIGURATIONS
+# ==========================================
+
+# General agent configurations
+.agent/
+.agents/
+
+# Google Gemini
+.gemini/
+
+# OpenCode
+.opencode/
+
+# Impeccable
+.impeccable/
+
+# Taste Skill
+.taste-skill/
+
+# Skills directories
+.skills/
+skills/
+skill/
+
+# Other AI assistant configurations
+.cursor/
+.claude/
+.windsurf/
+.copilot/
+
+# ==========================================
+# IDE & EDITOR
+# ==========================================
+
+.vscode/
+.idea/
+*.suo
+*.user
+
+# ==========================================
+# DEPENDENCIES
+# ==========================================
+
+node_modules/
+vendor/
+.pnp/
+.pnp.*
+
+# ==========================================
+# ENVIRONMENT & SECRETS
+# ==========================================
+
 .env
 .env.*
 !.env.example
-backend/.env
+!.env.sample
 
-# Logs
+# ==========================================
+# BUILD & GENERATED FILES
+# ==========================================
+
+dist/
+build/
+.next/
+out/
+coverage/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
+runtime/
+*.prod.*
 
-# Uploads & runtime data
-uploads/
-backend/uploads/
+# ==========================================
+# DATABASE & LOCAL DATA
+# ==========================================
+
 *.sqlite
+*.sqlite3
 *.db
 
-# Python (if using backend scripts)
-__pycache__/
-*.py[cod]
-.venv/
-venv/
+# ==========================================
+# OPERATING SYSTEM
+# ==========================================
 
-# IDE, OS & Agent tooling
-.vscode/
-.idea/
-.agents/
-.opencode/
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Firebase config (contains hardcoded API keys)
-firebase-applet-config.json
-firebase-blueprint.json
+# ==========================================
+# TEMPORARY FILES
+# ==========================================
+
+*.tmp
+*.temp
+*.bak
+
+
+# Dashboard and frontend build
+*.log
+runtime/
