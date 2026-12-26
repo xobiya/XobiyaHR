@@ -9,18 +9,23 @@ route, page, component, or dependency.
 1. **Paths** — Confirm the exact file exists at the path you intend to import.
    Check directory casing and nesting (for example `src/pages/crm/Crm.tsx`, not
    `src/pages/Crm.tsx`). Use a file search; never rely on memory.
+
 2. **Aliases** — Read `vite.config.ts` and `tsconfig.json`. Confirm aliases such
    as `@` resolve to the same real directory in both. Do not assume `@` means
    `src/`.
+
 3. **Exports** — For every named import, confirm the symbol is actually exported
    by the target file. Do not invent hooks or components (for example `useApi`)
    that were never defined.
+
 4. **Dependencies** — For every third-party package, confirm it is listed in
    `package.json` and installed. If it is missing, either install it explicitly
    or implement the feature with what already exists. Never import a package or
    UI-kit path on assumption.
+
 5. **Icons and symbols** — Verify icon/component names exist in the installed
    version of the library before using them.
+
 6. **No dead imports** — Remove imports you do not use. An unused import that
    points to a missing file still breaks Vite's pre-transform and the build.
 
@@ -28,8 +33,10 @@ route, page, component, or dependency.
 
 7. Run `npm run build`. Fix **all** reported errors, not just the first one.
    A successful transform of one file does not validate the whole module graph.
+
 8. If a dev server is available, confirm the changed modules transform without
    errors and that the affected route loads.
+
 9. Report what you verified. If something cannot be verified, stop and ask
    instead of guessing.
 
@@ -48,3 +55,39 @@ route, page, component, or dependency.
 - `npm run build` runs Vite only. `npm run lint` runs `tsc --noEmit`; if the
   project lacks React type packages, rely on the build and report the gap
   rather than silently ignoring it.
+
+## 🛠️ Build & Quality Verification
+
+| Command | Purpose |
+|---------|---------|
+| `npm run build` | Build production frontend with Vite |
+| `npm run lint` | Run TypeScript type check (`tsc --noEmit`) |
+| `npm run lint:fix` | Auto-fix lintable issues (if configured) |
+
+> **Note:** Lint may not catch all React-specific patterns. Always verify `npm run build`
+> succeeds as the primary quality gate.
+
+## 📦 Dependency Management
+
+- Never import a package or UI-kit path on assumption.
+- Confirm every dependency is listed in `package.json` and installed.
+- If a required package is missing, install it explicitly via `npm install <pkg>`.
+- Avoid adding new dependencies when existing primitives can achieve the same result.
+- Prefer shared UI components in `src/components/ui/` over new dependencies.
+
+## 📄 Documentation Standards
+
+- All new routes, pages, and components must have JSDoc-style comments.
+- Update `README.md` for any setup, configuration, or deployment changes.
+- Add or update TypeScript types in `src/types.ts` for new APIs.
+- Deprecations and removals must be documented in the README.
+
+## ✅ Quick Checklist Before Commit
+
+- [ ] All new imports resolve to existing files
+- [ ] All used symbols are exported from their source
+- [ ] All dependencies are installed and listed in `package.json`
+- [ ] `npm run build` passes without errors
+- [ ] `npm run lint` passes (`tsc --noEmit`)
+- [ ] README.md updated if behavior or setup changed
+- [ ] No unused imports or dead code
