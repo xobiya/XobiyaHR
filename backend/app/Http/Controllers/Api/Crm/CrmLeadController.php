@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\Crm;
 
-use App\Http\Controllers\ApiController;
+use App\Http\Controllers\Api\ApiController;
 use App\Models\CrmLead;
 use App\Models\CrmStage;
 use App\Models\CrmTeam;
@@ -113,7 +113,7 @@ class CrmLeadController extends ApiController
 
         $lead = CrmLead::create($validated);
 
-        return $this->created($lead->load(['company', 'user', 'team', 'stage', 'lostReason', 'recurringPlan', 'tags', 'activities']]);
+        return $this->created($lead->load(['company', 'user', 'team', 'stage', 'lostReason', 'recurringPlan', 'tags', 'activities']));
     }
 
     public function update(Request $request, CrmLead $lead)
@@ -294,7 +294,7 @@ class CrmLeadController extends ApiController
     }
 
     // Duplicate check
-    public function checkDuplicates(Request $request, CrmLead $lead = null)
+    public function checkDuplicates(Request $request, ?CrmLead $lead = null)
     {
         $query = CrmLead::where('company_id', auth()->user()->company_id);
 

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AccountMove extends Model
 {
+    protected $table = 'account_move';
+
     protected $fillable = [
         'company_id',
         'journal_id',
