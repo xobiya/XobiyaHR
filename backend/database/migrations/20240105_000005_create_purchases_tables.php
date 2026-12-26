@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('purchases', function (Builder $table): void {
+        Schema::create('purchases', function (Blueprint $table): void {
             $table->id();
             $table->string('order_number', 50)->unique();
             $table->foreignId('supplier_id')->constrained('contacts')->onDelete('set null');
@@ -29,7 +29,7 @@ return new class extends Migration {
             $table->index('payment_status');
         });
 
-        Schema::create('purchase_items', function (Builder $table): void {
+        Schema::create('purchase_items', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('purchase_id')->constrained('purchases')->onDelete('cascade');
             $table->foreignId('product_id')->constrained('products')->onDelete('cascade');

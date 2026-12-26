@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('warehouses', function (Builder $table): void {
+        Schema::create('warehouses', function (Blueprint $table): void {
             $table->id();
             $table->string('name', 200);
             $table->string('amharic_name', 200)->nullable();
