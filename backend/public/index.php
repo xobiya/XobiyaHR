@@ -8,17 +8,10 @@
  *
  */
 
-define('LARAVEL_START');
+define('LARAVEL_START', microtime(true));
+
 require_once __DIR__.'/../vendor/autoload.php';
 
-$app = require_once __DIR__.'/../vendor/laravel/framework/src/Illuminate/Foundation/start.php';
+$app = require_once __DIR__.'/../bootstrap/app.php';
 
-$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
-
-$response = $kernel->handle(
-    $request = Illuminate\Http\Request::capture()
-);
-
-$response->send();
-
-$kernel->terminate($request, $response);
+$app->handleRequest(Illuminate\Http\Request::capture());

@@ -10,7 +10,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->alias([
+            'hr.permission' => \App\Http\Middleware\EnsureHrPermission::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
