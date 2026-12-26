@@ -1,14 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\ContactController;
-use App\Http\Controllers\Api\ProductController;
-use App\Http\Controllers\Api\SalesController;
-use App\Http\Controllers\Api\PurchasingController;
-use App\Http\Controllers\Api\InventoryController;
-use App\Http\Controllers\Api\InvoicingController;
-use App\Http\Controllers\Api\ReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -28,29 +22,21 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 // Authentication
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/logout', [AuthController::class, 'logout']);
 
-// Contacts module
-Route::middleware('auth:sanctum')->group(function () {
-    Route::apiResources([
-        'contacts' => ContactController::class,
-    ]);
+Route::prefix('auth')->group(function () {
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/register', [AuthController::class, 'register']);
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::post('/logout', [AuthController::class, 'logout']);
+    });
 });
 
-// Products module
-Route::apiResources([
-    'products' => ProductController::class,
-]);
+Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 
-// Sales module
-Route::apiResources([
-    'sales' => SalesController::class,
-]);
-
-// Purchasing module
-Route::apiResources([
-    'purchasing' => PurchasingController::class,
-]);
+// Dashboard stats
+Route::middleware('auth:sanctum')->get('/dashboard/stats', [AuthController::class, 'dashboardStats']);
 
 // Inventory module
 Route::apiResources([
@@ -68,11 +54,6 @@ Route::middleware('auth:sanctum')->get('/inventory/products/{product}', function
     return $controller->show($request, \App\Models\Product::find($id));
 });
 
-// Invoicing module
-Route::apiResources([
-    'invoicing' => InvoicingController::class,
-]);
-
 // CRM module
 Route::apiResources([
     'leads' => \App\Http\Controllers\Api\Crm\CrmLeadController::class,
@@ -87,10 +68,12 @@ Route::apiResources([
     'scoring-fields' => \App\Http\Controllers\Api\Crm\CrmScoringFieldController::class,
 ]);
 
-// Reports module
-Route::apiResources([
-    'reports' => ReportController::class,
-]);
+Route::middleware('auth:sanctum')->prefix('leads/{lead}')->group(function () {
+    Route::post('/convert', [\App\Http\Controllers\Api\Crm\CrmLeadController::class, 'convert']);
+    Route::post('/mark-won', [\App\Http\Controllers\Api\Crm\CrmLeadController::class, 'markWon']);
+    Route::post('/mark-lost', [\App\Http\Controllers\Api\Crm\CrmLeadController::class, 'markLost']);
+    Route::post('/restore', [\App\Http\Controllers\Api\Crm\CrmLeadController::class, 'restore']);
+});
 
 // Accounting module
 Route::apiResources([
@@ -100,3 +83,6 @@ Route::apiResources([
     'payment-terms' => \App\Http\Controllers\Api\Accounting\PaymentTermController::class,
     'currency-rates' => \App\Http\Controllers\Api\Accounting\CurrencyRateController::class,
 ]);
+
+// HR module
+require __DIR__.'/hr.php';
