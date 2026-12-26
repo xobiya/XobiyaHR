@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -10,12 +10,12 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('crm_stage_team', function (Builder $table): void {
+        Schema::create('crm_stage_team', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('stage_id')->constrained('crm_stages')->onDelete('cascade');
             $table->foreignId('team_id')->constrained('crm_teams')->onDelete('cascade');
 
-            $table->foreignKey(['stage_id', 'team_id']);
+            $table->unique(['stage_id', 'team_id']);
         });
     }
 

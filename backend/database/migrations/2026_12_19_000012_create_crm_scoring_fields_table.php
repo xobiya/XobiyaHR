@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('crm_scoring_fields', function (Builder $table): void {
+        Schema::create('crm_scoring_fields', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('company_id')->constrained()->onDelete('cascade');
             $table->string('field_name', 100); // e.g. 'probability', 'expected_revenue'
