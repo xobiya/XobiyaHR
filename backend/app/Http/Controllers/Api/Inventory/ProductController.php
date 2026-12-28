@@ -62,7 +62,7 @@ class ProductController extends ApiController
         $products = $query->orderBy('name', 'asc')
             ->paginate($perPage);
 
-        return $this->successResponse($products->items(), $products->total(), $products->page(), $perPage);
+        return $this->success($products);
     }
 
     /**

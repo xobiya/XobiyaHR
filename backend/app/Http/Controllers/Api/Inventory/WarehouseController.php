@@ -27,16 +27,15 @@ class WarehouseController extends ApiController
         $perPage = $request->filled('per_page') ? (int)$request->per_page : 20;
         $warehouses = $query->when(
             $request->filled('search'),
-            fn ($q, $s) => $q->where('name', 'like', "%{$s}%")
-                ->orWhere('code', 'like', "%{$s}%")
-                ->orWhere('city', 'like', "%{$s}%"),
-            fn ($q) => $q
+            fn ($q) => $q->where('name', 'like', "%{$request->search}%")
+                ->orWhere('code', 'like', "%{$request->search}%")
+                ->orWhere('city', 'like', "%{$request->search}%")
         )
             ->orderBy('sequence', 'asc')
             ->orderBy('name', 'asc')
             ->paginate($perPage);
 
-        return $this->successResponse($warehouses->items(), $warehouses->total(), $warehouses->page(), $perPage);
+        return $this->success($warehouses);
     }
 
     /**
@@ -60,7 +59,7 @@ class WarehouseController extends ApiController
 
         $warehouse = Warehouse::create($validated);
 
-        return $this->successResponse($warehouse, 'Warehouse created successfully', 201);
+        return $this->success($warehouse, 'Warehouse created successfully', 201);
     }
 
     /**
@@ -68,7 +67,7 @@ class WarehouseController extends ApiController
      */
     public function show(Warehouse $warehouse)
     {
-        return $this->successResponse($warehouse);
+        return $this->success($warehouse);
     }
 
     /**
@@ -92,7 +91,7 @@ class WarehouseController extends ApiController
 
         $warehouse->update($validated);
 
-        return $this->successResponse($warehouse, 'Warehouse updated successfully');
+        return $this->success($warehouse, 'Warehouse updated successfully');
     }
 
     /**

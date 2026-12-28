@@ -225,16 +225,23 @@ class HrTrainingController extends HrController
 
     private function certificationRules(Request $request, bool $partial = false): array
     {
-        return $request->validate([
+        $rules = [
             'employee_id' => $partial ? 'sometimes|integer' : 'required|integer',
             'skill_id' => 'nullable|integer',
             'name' => $partial ? 'sometimes|string|max:150' : 'required|string|max:150',
             'issuing_body' => 'nullable|string|max:150',
             'credential_id' => 'nullable|string|max:100',
             'issued_on' => 'nullable|date',
-            'expires_on' => 'nullable|date|after_or_equal:issued_on',
+            'expires_on' => 'nullable|date',
             'attachment' => 'nullable|file|max:5120',
-        ]);
+        ];
+
+        // expires_on may only be constrained to issued_on when issued_on is provided.
+        if ($request->filled('issued_on')) {
+            $rules['expires_on'] = 'nullable|date|after_or_equal:issued_on';
+        }
+
+        return $request->validate($rules);
     }
 
     public function storeCertification(Request $request)

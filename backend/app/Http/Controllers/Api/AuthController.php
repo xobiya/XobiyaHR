@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use App\Models\User;
 use App\Models\Company;
+use App\Services\Crm\CrmAccess;
 use App\Services\Hr\HrAccess;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -83,13 +84,36 @@ class AuthController extends Controller
     {
         $user = $request->user();
         $companyId = $user->company_id;
+        $dateFrom = $request->input('date_from');
+        $dateTo = $request->input('date_to');
 
         $totalEmployees = \App\Models\Hr\HrEmployee::withoutGlobalScopes()
             ->where('company_id', $companyId)->count();
         $activeEmployees = \App\Models\Hr\HrEmployee::withoutGlobalScopes()
             ->where('company_id', $companyId)->where('employment_status', 'active')->count();
-        $pendingAbsences = \App\Models\Hr\HrLeaveRequest::withoutGlobalScopes()
-            ->where('company_id', $companyId)->whereIn('status', ['submitted', 'manager_approved'])->count();
+        $openPositions = \App\Models\Hr\HrJobPosition::withoutGlobalScopes()
+            ->where('company_id', $companyId)->where('active', true)->count();
+
+        $leaveQuery = \App\Models\Hr\HrLeaveRequest::withoutGlobalScopes()
+            ->where('company_id', $companyId)
+            ->whereIn('status', ['submitted', 'manager_approved'])
+            ->when($dateFrom, fn ($q) => $q->whereDate('created_at', '>=', $dateFrom))
+            ->when($dateTo, fn ($q) => $q->whereDate('created_at', '<=', $dateTo));
+
+        $pendingAbsences = (clone $leaveQuery)->count();
+        $recentPendingAbsences = (clone $leaveQuery)
+            ->with(['employee', 'leaveType'])
+            ->latest()
+            ->limit(6)
+            ->get()
+            ->map(fn ($r) => [
+                'id' => (string) $r->id,
+                'workerName' => $r->employee ? trim($r->employee->first_name.' '.$r->employee->last_name) : 'Employee',
+                'type' => $r->leaveType?->name ?? 'Leave',
+                'startDate' => $r->start_date?->format('Y-m-d') ?? '',
+                'endDate' => $r->end_date?->format('Y-m-d') ?? '',
+            ]);
+
         $openRequisitions = \App\Models\Hr\HrRequisition::withoutGlobalScopes()
             ->where('company_id', $companyId)->whereIn('status', ['approved', 'published'])->count();
         $departments = \App\Models\Hr\HrDepartment::withoutGlobalScopes()
@@ -100,18 +124,23 @@ class AuthController extends Controller
         return response()->json([
             'totalWorkers' => $totalEmployees,
             'activeWorkers' => $activeEmployees,
-            'vacantPositions' => max(0, $totalEmployees - $activeEmployees),
-            'totalPositions' => $totalEmployees,
+            'vacantPositions' => max(0, $openPositions - $activeEmployees),
+            'totalPositions' => $openPositions > 0 ? $openPositions : $totalEmployees,
             'pendingAbsences' => $pendingAbsences,
             'openRequisitions' => $openRequisitions,
-            'totalAssignments' => 0,
+            'totalAssignments' => $activeEmployees,
             'departmentDistribution' => $departments,
-            'recentPendingAbsences' => [],
+            'recentPendingAbsences' => $recentPendingAbsences,
         ]);
     }
 
     private function userPayload(User $user): array
     {
+        $permissions = array_values(array_unique(array_merge(
+            HrAccess::permissionsFor($user),
+            CrmAccess::permissionsFor($user)
+        )));
+
         return [
             'id' => $user->id,
             'email' => $user->email,
@@ -119,7 +148,7 @@ class AuthController extends Controller
             'role' => $user->role,
             'companyId' => $user->company_id,
             'isSuperAdmin' => (bool) $user->is_super_admin,
-            'permissions' => HrAccess::permissionsFor($user),
+            'permissions' => $permissions,
         ];
     }
 }

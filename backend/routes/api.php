@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\WorkspaceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,54 +36,48 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 
-// Dashboard stats
-Route::middleware('auth:sanctum')->get('/dashboard/stats', [AuthController::class, 'dashboardStats']);
+// Dashboard stats & Workspace bootstrap
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/dashboard/stats', [AuthController::class, 'dashboardStats']);
+    Route::get('/workspace/bootstrap', [WorkspaceController::class, 'bootstrap']);
+    Route::post('/workspace/modules/toggle', [WorkspaceController::class, 'toggleModule']);
+    Route::post('/workspace/onboarding', [WorkspaceController::class, 'completeOnboarding']);
 
-// Inventory module
-Route::apiResources([
-    'warehouses' => \App\Http\Controllers\Api\Inventory\WarehouseController::class,
-]);
+    // Inventory module
+    Route::apiResources([
+        'warehouses' => \App\Http\Controllers\Api\Inventory\WarehouseController::class,
+    ]);
+});
 
 // Product routes (inventory products)
-Route::middleware('auth:sanctum')->get('/inventory/products', function (Request $request) {
-    $controller = new \App\Http\Controllers\Api\Inventory\ProductController();
-    return $controller->index($request);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/inventory/products', function (Request $request) {
+        $controller = new \App\Http\Controllers\Api\Inventory\ProductController();
+        return $controller->index($request);
+    });
+    Route::post('/inventory/products', function (Request $request) {
+        $controller = new \App\Http\Controllers\Api\Inventory\ProductController();
+        return $controller->store($request);
+    });
+    Route::get('/inventory/products/{product}', function (Request $request, $id) {
+        $controller = new \App\Http\Controllers\Api\Inventory\ProductController();
+        return $controller->show($request, \App\Models\Product::find($id));
+    });
 });
 
-Route::middleware('auth:sanctum')->get('/inventory/products/{product}', function (Request $request, $id) {
-    $controller = new \App\Http\Controllers\Api\Inventory\ProductController();
-    return $controller->show($request, \App\Models\Product::find($id));
+// CRM module (authenticated, role- and tenant-scoped)
+require __DIR__.'/crm.php';
+
+// Accounting module (authenticated)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResources([
+        'accounts' => \App\Http\Controllers\Api\Accounting\AccountController::class,
+        'journals' => \App\Http\Controllers\Api\Accounting\JournalController::class,
+        'taxes' => \App\Http\Controllers\Api\Accounting\AccountTaxController::class,
+        'payment-terms' => \App\Http\Controllers\Api\Accounting\PaymentTermController::class,
+        'currency-rates' => \App\Http\Controllers\Api\Accounting\CurrencyRateController::class,
+    ]);
 });
-
-// CRM module
-Route::apiResources([
-    'leads' => \App\Http\Controllers\Api\Crm\CrmLeadController::class,
-    'stages' => \App\Http\Controllers\Api\Crm\CrmStageController::class,
-    'teams' => \App\Http\Controllers\Api\Crm\CrmTeamController::class,
-    'lost-reasons' => \App\Http\Controllers\Api\Crm\CrmLostReasonController::class,
-    'recurring-plans' => \App\Http\Controllers\Api\Crm\CrmRecurringPlanController::class,
-    'tags' => \App\Http\Controllers\Api\Crm\CrmTagController::class,
-    'settings' => \App\Http\Controllers\Api\Crm\CrmSettingController::class,
-    'activities' => \App\Http\Controllers\Api\Crm\CrmActivityController::class,
-    'scoring-frequencies' => \App\Http\Controllers\Api\Crm\CrmScoringFrequencyController::class,
-    'scoring-fields' => \App\Http\Controllers\Api\Crm\CrmScoringFieldController::class,
-]);
-
-Route::middleware('auth:sanctum')->prefix('leads/{lead}')->group(function () {
-    Route::post('/convert', [\App\Http\Controllers\Api\Crm\CrmLeadController::class, 'convert']);
-    Route::post('/mark-won', [\App\Http\Controllers\Api\Crm\CrmLeadController::class, 'markWon']);
-    Route::post('/mark-lost', [\App\Http\Controllers\Api\Crm\CrmLeadController::class, 'markLost']);
-    Route::post('/restore', [\App\Http\Controllers\Api\Crm\CrmLeadController::class, 'restore']);
-});
-
-// Accounting module
-Route::apiResources([
-    'accounts' => \App\Http\Controllers\Api\Accounting\AccountController::class,
-    'journals' => \App\Http\Controllers\Api\Accounting\JournalController::class,
-    'taxes' => \App\Http\Controllers\Api\Accounting\AccountTaxController::class,
-    'payment-terms' => \App\Http\Controllers\Api\Accounting\PaymentTermController::class,
-    'currency-rates' => \App\Http\Controllers\Api\Accounting\CurrencyRateController::class,
-]);
 
 // HR module
 require __DIR__.'/hr.php';
