@@ -252,8 +252,8 @@ class HrExpenseAppraisalTrainingTest extends HrTestCase
             ->assertCreated()->json('data.id');
         $this->postJson('/api/hr/goals/'.$goalId.'/action', ['target' => 'in_progress', 'progress_percent' => 45])
             ->assertOk();
-        $this->postJson('/api/hr/goals/'.$goalId.'/action', ['target' => 'achieved'])
-            ->assertOk()->assertJsonPath('data.progress_percent', 100);
+        $this->assertEquals(100, (float) $this->postJson('/api/hr/goals/'.$goalId.'/action', ['target' => 'achieved'])
+            ->assertOk()->json('data.progress_percent'));
         $this->actingAsUser($this->admin)
             ->deleteJson('/api/hr/goals/'.$goalId)
             ->assertStatus(422)->assertJsonPath('success', false);

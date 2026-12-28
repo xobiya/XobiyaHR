@@ -21,9 +21,10 @@ abstract class HrTestCase extends TestCase
     protected User $admin;
 
     /**
-     * Run the full migration set except unrelated in-flight schema repair migrations.
-     * This keeps the HR test suite independent of other modules' schema work on the
-     * shared tree while still exercising HR migrations against the real schema.
+     * Run the full migration set except unrelated CRM schema repair and seed
+     * migrations. Those depend on schema produced by the excluded repair
+     * migration (e.g. crm_stages.probability), and the HR suite must not
+     * depend on CRM data.
      */
     protected function migrateFreshUsing(): array
     {
@@ -32,6 +33,7 @@ abstract class HrTestCase extends TestCase
             array_filter(
                 glob(database_path('migrations/*.php')) ?: [],
                 static fn (string $path): bool => ! str_contains(basename($path), 'repair_crm_leads_schema')
+                    && ! str_contains(basename($path), 'seed_crm_configuration')
             )
         ));
 
