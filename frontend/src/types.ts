@@ -94,3 +94,10 @@ export interface Timesheet {
   hours: number;
   billable: boolean;
 }
+
+/**
+ * CRM module API types.
+ * Canonical definitions live in `src/pages/crm/types.ts` and are re-exported
+ * here so shared frontend code can import CRM types from `src/types.ts`.
+ */
+export type { CrmSectionId, CrmStageRecord, CrmLeadRecord, CrmDashboardData } from './pages/crm/types';

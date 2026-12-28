@@ -32,6 +32,8 @@ async function request(path, options = {}) {
   const isPublicAuthRequest = path === '/auth/login' || path === '/auth/register';
   const token = isPublicAuthRequest ? null : getToken();
   const headers = { Accept: 'application/json', 'Content-Type': 'application/json', ...options.headers };
+  // Let the browser set the multipart boundary for FormData uploads.
+  if (options.body instanceof FormData) delete headers['Content-Type'];
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
@@ -214,4 +216,17 @@ export const api = {
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   }),
   delete: (path) => request(normalizePath(path), { method: 'DELETE' }),
+  /** Authorized binary download; returns a Blob protected by the same bearer token. */
+  download: async (path) => {
+    const token = getToken();
+    const headers = token ? { Authorization: `Bearer ${token}`, Accept: '*/*' } : { Accept: '*/*' };
+    const res = await fetch(`${API_BASE}${normalizePath(path)}`, { headers });
+    if (res.status === 401 && token) {
+      setToken(null);
+      window.location.reload();
+      throw new Error('Session expired');
+    }
+    if (!res.ok) throw new Error(`Request failed (${res.status})`);
+    return res.blob();
+  },
 };

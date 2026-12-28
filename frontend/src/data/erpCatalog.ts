@@ -414,7 +414,7 @@ export const APP_NAV_ITEMS: AppNavItem[] = [
     icon: Handshake,
     group: 'sales-crm',
     shortcut: 'G C',
-    roles: ['admin', 'manager', 'sales'],
+    roles: ['admin', 'manager', 'sales', 'crm_admin', 'crm_manager', 'sales_manager', 'sales_team_leader', 'salesperson', 'crm_viewer'],
     availability: 'live',
     description: 'Pipeline management, deals, and revenue forecasting',
   },
