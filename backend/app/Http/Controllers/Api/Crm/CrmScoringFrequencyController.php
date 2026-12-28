@@ -34,7 +34,6 @@ class CrmScoringFrequencyController extends ApiController
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'company_id' => 'required|exists:companies,id',
             'variable' => 'required|string|max:100',
             'value' => 'required|string|max:200',
             'team_id' => 'nullable|exists:crm_teams,id',
@@ -45,8 +44,9 @@ class CrmScoringFrequencyController extends ApiController
             'active' => 'boolean',
         ]);
 
+        $validated['company_id'] = $request->user()->company_id;
         $frequency = CrmScoringFrequency::create($validated);
 
-        return $this->created($frequency);
+        return $this->success($frequency, 'Scoring frequency created', 201);
     }
 }

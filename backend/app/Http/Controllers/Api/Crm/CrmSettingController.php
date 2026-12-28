@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Crm;
 
 use App\Http\Controllers\Api\ApiController;
 use App\Models\CrmSetting;
+use Illuminate\Http\Request;
 
 class CrmSettingController extends ApiController
 {
@@ -12,7 +13,7 @@ class CrmSettingController extends ApiController
         $query = CrmSetting::where('company_id', auth()->user()?->company_id);
 
         if ($request->has('key')) {
-            $query->where('setting_key', $request->key);
+            $query->where('key', $request->key);
         }
 
         $settings = $query->paginate($request->get('per_page', 50));
@@ -43,14 +44,14 @@ class CrmSettingController extends ApiController
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'company_id' => 'required|exists:companies,id',
-            'setting_key' => 'required|string|max:100',
+            'key' => 'required|string|max:100',
             'value' => 'required|string',
             'is_config' => 'boolean',
         ]);
+        $validated['company_id'] = auth()->user()->company_id;
 
         $setting = CrmSetting::create($validated);
 
-        return $this->created($setting);
+        return $this->success($setting, 'Setting created', 201);
     }
 }

@@ -25,15 +25,15 @@ class CrmScoringFieldController extends ApiController
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'company_id' => 'required|exists:companies,id',
             'field_name' => 'required|string|max:100',
             'field_label' => 'nullable|string|max:200',
             'field_type' => 'nullable|string|max:50',
             'is_active' => 'boolean',
         ]);
 
+        $validated['company_id'] = $request->user()->company_id;
         $field = CrmScoringField::create($validated);
 
-        return $this->created($field);
+        return $this->success($field, 'Scoring field created', 201);
     }
 }
