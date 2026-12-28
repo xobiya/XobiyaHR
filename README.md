@@ -170,7 +170,7 @@ All API endpoints are served under `/api` (default local base URL: `http://local
 | **Authentication** | `POST /login`, `POST /register`, `POST /auth/login`, `POST /auth/register`, `GET /auth/me`, `POST /auth/logout`, `GET /user` | `backend/routes/api.php` |
 | **Dashboard** | `GET /dashboard/stats` | `backend/routes/api.php` |
 | **Inventory** | `apiResource /warehouses`, `GET /inventory/products`, `GET /inventory/products/{product}` | `backend/routes/api.php` |
-| **CRM** | `apiResource` for `/leads`, `/stages`, `/teams`, `/lost-reasons`, `/recurring-plans`, `/tags`, `/settings`, `/activities`, `/scoring-frequencies`, `/scoring-fields`; `POST /leads/{lead}/convert`, `/mark-won`, `/mark-lost`, `/restore` | `backend/routes/api.php` |
+| **CRM** | Secured `/api/crm/*` endpoints with `crm.permission:*`: dashboard (17 SQL KPIs), reports, leads (CRUD, duplicates, bulk actions, CSV import/export, idempotent convert, assign, won/lost/restore, timeline, notes, attachments, followers), opportunities & pipeline stage transitions, won-opportunity real sales quotation creation, customers/contacts (shared `res_partners` + legacy `contacts` sync), teams/members/targets/performance, rule-based auto-assignment, activities, sources/campaigns, configuration CRUD & audit logs; scheduled `crm:send-reminders` and `crm:auto-assign`; legacy `/leads`, `/stages`, `/teams`, `/activities`, `/settings`, `/scoring-*` etc. remain as authenticated, permission/tenant-scoped aliases | `backend/routes/crm.php` |
 | **Accounting** | `apiResource` for `/accounts`, `/journals`, `/taxes`, `/payment-terms`, `/currency-rates` | `backend/routes/api.php` |
 | **HR & Workforce** | Scoped under `/hr/*` with `hr.permission:*` middleware: overview, notifications, audit logs, departments, job positions, work schedules, holidays, org chart, employees, recruitment, attendance (+ public device `POST /hr/attendance/ingest`), leave, contracts, payroll, expenses, appraisals, skills/training, and reports | `backend/routes/hr.php` |
 
@@ -267,7 +267,7 @@ Run frontend checks from the repository root using `--prefix frontend` (or insid
 ## Security & Multi-Tenancy
 
 - Never commit `.env` files, API tokens, or database credentials.
-- Preserve Sanctum authentication, `hr.permission:*` middleware checks, and role-based UI filtering (`isNavItemPermitted`).
+- Preserve Sanctum authentication, `hr.permission:*` and `crm.permission:*` middleware checks, `CompanyScoped` tenant isolation, and role-based UI filtering (`isNavItemPermitted`).
 - Keep tenant boundaries and authorization enforced on the backend for every endpoint; frontend role checks are for navigation clarity only and do not replace server-side authorization.
 
 ---
@@ -277,3 +277,18 @@ Run frontend checks from the repository root using `--prefix frontend` (or insid
 - [PRODUCT.md](PRODUCT.md) — Official `xobiyaERP` brand identity, positioning, and product rules.
 - [AGENTS.md](AGENTS.md) — Frontend pre-flight/post-flight verification checklist and coding standards.
 - [docker/docker-compose.yml](docker/docker-compose.yml) — Local container orchestration setup.
+
+### CRM Module Documentation & Deprecations
+
+- [docs/ODOO_CRM_SOURCE_ANALYSIS.md](docs/ODOO_CRM_SOURCE_ANALYSIS.md) — Odoo Community CRM source findings (Community vs Enterprise).
+- [docs/CRM_REQUIREMENTS.md](docs/CRM_REQUIREMENTS.md) — Requirements, gap analysis and role/permission matrix.
+- [docs/CRM_DATABASE_DESIGN.md](docs/CRM_DATABASE_DESIGN.md) — ER diagram, schema repairs and migrations.
+- [docs/CRM_ARCHITECTURE.md](docs/CRM_ARCHITECTURE.md) — Layered architecture, security model and workflows.
+- [docs/CRM_IMPLEMENTATION_PLAN.md](docs/CRM_IMPLEMENTATION_PLAN.md) — Phased implementation plan.
+- [docs/CRM_API_DOCUMENTATION.md](docs/CRM_API_DOCUMENTATION.md) — Complete REST API contract.
+- [docs/CRM_TESTING_REPORT.md](docs/CRM_TESTING_REPORT.md) — Verified test results and defect log.
+
+**Deprecations / removals:**
+- Unauthenticated legacy CRM `apiResources` in `backend/routes/api.php` were replaced by `backend/routes/crm.php` with `auth:sanctum`, `crm.permission:*` and tenant scoping; legacy paths remain as secured aliases.
+- Legacy frontend views `frontend/src/pages/crm/CrmReports.tsx` and `frontend/src/pages/crm/CrmSettings.tsx` were removed and replaced by `CrmReportsAndConfigView.tsx` and `CrmDashboardView.tsx`; `Crm.tsx` now hosts all 13 CRM sections.
+- Email delivery remains integration-ready only (`CrmEmailGateway`); no outbound email is simulated.

@@ -9,7 +9,7 @@ bun-lock.yaml*
 
 # Build output
 dist/
-
+docs
 # Environment variables
 .env*.local
 
