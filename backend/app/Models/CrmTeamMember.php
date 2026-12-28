@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CompanyScoped;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class CrmTeamMember extends Model
 {
-    use HasFactory;
+    use CompanyScoped, HasFactory;
 
     protected $table = 'crm_team_members';
     protected $fillable = [

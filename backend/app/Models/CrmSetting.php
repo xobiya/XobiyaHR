@@ -2,16 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CompanyScoped;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class CrmSetting extends Model
 {
-    use HasFactory;
+    use CompanyScoped, HasFactory;
 
     protected $table = 'crm_settings';
     protected $fillable = [
-        'company_id', 'setting_key', 'value', 'is_config',
+        'company_id', 'key', 'value', 'is_config',
     ];
 
     protected $casts = [

@@ -10,6 +10,9 @@ class CrmStageTeam extends Model
     use HasFactory;
 
     protected $table = 'crm_stage_team';
+
+    public $timestamps = false;
+
     protected $fillable = [
         'stage_id', 'team_id',
     ];

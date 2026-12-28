@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CompanyScoped;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class CrmRecurringPlan extends Model
 {
-    use HasFactory;
+    use CompanyScoped, HasFactory;
 
     protected $table = 'crm_recurring_plans';
     protected $fillable = [
