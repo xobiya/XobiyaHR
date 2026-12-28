@@ -299,11 +299,15 @@ function StepMockup({ num }: { num: string }) {
 
 export default function FeatureShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const leftScrollRef = useRef<HTMLDivElement | null>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
   const navigate = useNavigate();
   const { user } = useAuth();
 
   useEffect(() => {
+    const container = leftScrollRef.current;
+    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -316,8 +320,9 @@ export default function FeatureShowcase() {
         });
       },
       {
-        rootMargin: '-35% 0px -35% 0px',
-        threshold: 0.1,
+        root: isDesktop && container ? container : null,
+        rootMargin: isDesktop ? '-30% 0px -30% 0px' : '-35% 0px -35% 0px',
+        threshold: 0.15,
       }
     );
 
@@ -330,7 +335,15 @@ export default function FeatureShowcase() {
 
   const scrollToStep = (idx: number) => {
     const el = stepRefs.current[idx];
-    if (el) {
+    const container = leftScrollRef.current;
+    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+
+    if (el && container && isDesktop) {
+      container.scrollTo({
+        top: el.offsetTop - container.offsetTop,
+        behavior: 'smooth',
+      });
+    } else if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     setActiveIndex(idx);
@@ -344,9 +357,12 @@ export default function FeatureShowcase() {
       className="py-16 lg:py-24 bg-white dark:bg-[#0B1120] border-b border-slate-200/80 dark:border-slate-800/80"
     >
       <div id="security" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div id="analytics" className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Left Column: Naturally Scrollable Steps */}
-          <div className="lg:col-span-5 space-y-16 lg:space-y-28 lg:py-10">
+        <div id="analytics" className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Column: Independently Scrollable Steps without visible scrollbar */}
+          <div
+            ref={leftScrollRef}
+            className="lg:col-span-5 lg:h-[460px] lg:overflow-y-auto lg:pr-4 lg:snap-y lg:snap-mandatory space-y-14 lg:space-y-12 lg:py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          >
             {STEPS.map((step, i) => {
               const Icon = step.icon;
               const isActive = i === activeIndex;
@@ -358,9 +374,10 @@ export default function FeatureShowcase() {
                     stepRefs.current[i] = el;
                   }}
                   data-step-index={i}
+                  onClick={() => scrollToStep(i)}
                   className={cn(
-                    'transition-opacity duration-500',
-                    isActive ? 'opacity-100' : 'lg:opacity-35 hover:opacity-80'
+                    'lg:snap-start lg:min-h-[340px] flex flex-col justify-center transition-opacity duration-500 cursor-pointer',
+                    isActive ? 'opacity-100' : 'lg:opacity-45 hover:opacity-85'
                   )}
                 >
                   <div className="flex items-center gap-2.5 mb-4">
@@ -414,9 +431,9 @@ export default function FeatureShowcase() {
             })}
           </div>
 
-          {/* Right Column: Fixed Sticky Laptop Showcase (Desktop) */}
-          <div className="hidden lg:block lg:col-span-7 lg:sticky lg:top-24">
-            <div className="relative rounded-3xl bg-[#F3F4F6] dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-10 py-9 min-h-[420px] flex flex-col justify-between overflow-hidden">
+          {/* Right Column: Fixed Laptop Showcase (Desktop) */}
+          <div className="hidden lg:block lg:col-span-7">
+            <div className="relative rounded-3xl bg-[#F3F4F6] dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-10 py-9 h-[460px] flex flex-col justify-between overflow-hidden">
               {/* Top Minimal Header */}
               <div className="relative z-10 flex items-center justify-between mb-6">
                 <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
