@@ -2,10 +2,11 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import { ThemeProvider, useTheme } from './lib/ThemeContext';
-import { Menu, Search, Sun, Moon, Command } from 'lucide-react';
+import { Menu, Search, Sun, Moon, Command, LayoutGrid, Plus, Bell } from 'lucide-react';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { APP_NAV_ITEMS } from './data/erpCatalog';
 import AppSidebar from './components/app/AppSidebar';
+import AppLauncher from './components/app/AppLauncher';
 import CommandPalette from './components/app/CommandPalette';
 import { ToastProvider } from './components/ui/use-toast';
 
@@ -47,14 +48,43 @@ function ModuleRoute({ children }: { children: ReactNode }) {
 const PINNED_STORAGE_KEY = 'xobiya_pinned_modules';
 const RECENT_STORAGE_KEY = 'xobiya_recent_modules';
 
+function AppShellSkeleton() {
+  return (
+    <div className="h-screen flex bg-[#F4F6F9] dark:bg-[#0B1120] overflow-hidden" role="status" aria-label="Loading workspace">
+      <div className="hidden lg:flex w-60 flex-col bg-[#0F172A] p-4 gap-3 shrink-0">
+        <div className="h-9 w-36 rounded-lg bg-white/10 animate-pulse" />
+        <div className="h-9 w-full rounded-lg bg-white/10 animate-pulse mt-2" />
+        <div className="space-y-2 mt-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-8 w-full rounded-lg bg-white/5 animate-pulse" />
+          ))}
+        </div>
+      </div>
+      <div className="flex-1 flex flex-col min-w-0">
+        <div className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 flex items-center justify-between">
+          <div className="h-9 w-64 rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse" />
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-8 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
+            <div className="h-8 w-28 rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse" />
+          </div>
+        </div>
+        <div className="flex-1 p-6">
+          <ModulePageSkeleton />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AppShell({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, company, unreadNotificationsCount, loading } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
   const location = useLocation();
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [launcherOpen, setLauncherOpen] = useState(false);
 
   const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
     try {
@@ -110,11 +140,7 @@ function AppShell({ children }: { children: ReactNode }) {
   };
 
   if (loading) {
-    return (
-      <div className="h-screen w-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1120] text-slate-400 font-mono text-xs">
-        LOADING XOBIYA_ERP_MODULE...
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
   if (!user) {
@@ -128,14 +154,15 @@ function AppShell({ children }: { children: ReactNode }) {
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         mobileOpen={mobileDrawerOpen}
         onCloseMobile={() => setMobileDrawerOpen(false)}
+        onOpenLauncher={() => setLauncherOpen(true)}
         pinnedIds={pinnedIds}
         onTogglePin={handleTogglePin}
         recentIds={recentIds}
       />
 
       <main className="flex-1 flex flex-col relative overflow-hidden min-w-0">
-        <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 z-10 gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between px-4 sm:px-6 shrink-0 z-10 gap-3">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1 max-w-xl">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
@@ -145,48 +172,82 @@ function AppShell({ children }: { children: ReactNode }) {
               <Menu size={20} />
             </button>
 
-            <div className="flex items-baseline gap-3 min-w-0">
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
-                {activeItem.label}
-              </h2>
-            </div>
-          </div>
+            <button
+              type="button"
+              onClick={() => setLauncherOpen(true)}
+              aria-label="Open Application Launcher"
+              title="All Apps"
+              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors text-slate-600 dark:text-slate-300 cursor-pointer shrink-0"
+            >
+              <LayoutGrid size={18} />
+            </button>
 
-          <div className="flex items-center gap-3">
-            {/* Command Palette Trigger */}
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
               aria-label="Open global search and command palette"
-              className="flex items-center gap-2.5 px-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-xs text-slate-500 dark:text-slate-400 transition-colors cursor-pointer sm:w-56 lg:w-64 justify-between"
+              className="flex items-center gap-2.5 px-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-500 dark:text-slate-400 transition-colors cursor-pointer flex-1 max-w-sm justify-between"
             >
               <span className="flex items-center gap-2 truncate">
                 <Search size={14} className="shrink-0" />
-                <span className="hidden sm:inline truncate">Jump to module or action...</span>
+                <span className="hidden sm:inline truncate">Search deals, employees, modules...</span>
               </span>
               <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500">
                 <Command size={10} />K
               </kbd>
             </button>
+          </div>
 
-            {/* Theme Toggle */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setLauncherOpen(true)}
+              aria-label="Quick open app"
+              title="Open app or quick action"
+              className="w-8 h-8 rounded-full bg-[#FE4E00] hover:bg-[#D64000] text-white flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+            >
+              <Plus size={16} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              aria-label="Notifications"
+              title="Notifications"
+              className="relative p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              <Bell size={17} />
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} theme`}
-              className="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               {resolvedTheme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </button>
 
-            <div className="hidden sm:flex items-center gap-2 text-[10px] font-mono text-slate-400 border-l pl-4 border-slate-200 dark:border-slate-800">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="uppercase">Operational</span>
-            </div>
+            {user && (
+              <div className="hidden sm:flex items-center gap-2.5 pl-3 border-l border-slate-200 dark:border-slate-800">
+                <div className="w-8 h-8 rounded-full bg-[#0F172A] dark:bg-[#FE4E00] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  {user.displayName.charAt(0).toUpperCase()}
+                </div>
+                <div className="leading-tight">
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white">{user.displayName}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 capitalize">
+                    {user.role}{company?.code ? ` · ${company.code}` : ''}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-5 sm:p-8 lg:p-10 space-y-8 bg-[#F8FAFC] dark:bg-[#0B1120]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F8FAFC] dark:bg-[#0B1120]">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -218,6 +279,12 @@ function AppShell({ children }: { children: ReactNode }) {
         onClose={() => setCommandOpen(false)}
         recentIds={recentIds}
       />
+      <AppLauncher
+        open={launcherOpen}
+        onClose={() => setLauncherOpen(false)}
+        pinnedIds={pinnedIds}
+        onTogglePin={handleTogglePin}
+      />
     </div>
   );
 }
@@ -225,11 +292,7 @@ function AppShell({ children }: { children: ReactNode }) {
 function LoginRoute() {
   const { user, loading } = useAuth();
   if (loading) {
-    return (
-      <div className="h-screen w-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1120] text-slate-400 font-mono text-xs">
-        LOADING XOBIYA_ERP_MODULE...
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
   if (user) {
     return <Navigate to="/dashboard" replace />;
